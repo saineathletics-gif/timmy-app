@@ -20,7 +20,10 @@ Keep a note open as you go and paste each value next to its name. You'll enter t
 3. Go to **Project Settings**, then **API Keys**. Under **Secret keys**, reveal the `default` key (it starts with `sb_secret_`) and copy it into `SUPABASE_SERVICE_ROLE_KEY`. Don't use the publishable key. On older projects, use the **service_role** key from the **Legacy API keys** tab instead. Never share this key or put it in the app itself.
 4. Go to **Project Settings**, then **Data API**, and copy the project URL (`https://xxxx.supabase.co`) into `SUPABASE_URL`. It's also shown under **Connect** at the top of the project page.
 
-## 2. Anthropic (AI summaries for notes)
+## 2. Anthropic (optional: AI summaries for notes)
+
+Skip this step if you don't want AI summaries. Leave `ANTHROPIC_API_KEY` out in step 4 and the Summarize button stays hidden. A Claude.ai subscription can't pay for this: the API is billed separately, only for what you use.
+
 
 1. Sign up at https://console.anthropic.com and add a small amount of credit under **Billing**. $5 lasts a long time at a few summaries a day.
 2. Go to **API Keys**, click **Create Key**, and copy it into `ANTHROPIC_API_KEY`.
@@ -42,7 +45,7 @@ The app shows every calendar that's visible in Timmy's Google Calendar, includin
 
 1. Sign up at https://vercel.com with **Continue with GitHub**.
 2. Click **Add New…**, then **Project**, and **Import** the `timmy-app` repo. Leave Framework Preset set to **Other**.
-3. Open **Environment Variables** and add all seven names from the table, each with its value.
+3. Open **Environment Variables** and add each name from the table with its value. Skip `ANTHROPIC_API_KEY` if you skipped step 2.
 4. Click **Deploy**. After about a minute you'll get a link like `timmy-app-xxxx.vercel.app`.
 
 If you change an environment variable later, redeploy from **Deployments**, then the **…** menu, then **Redeploy**.

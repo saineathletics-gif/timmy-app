@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { guarded } from "./_lib.js";
 
-const client = new Anthropic(); // reads ANTHROPIC_API_KEY
+let client; // created on first use; reads ANTHROPIC_API_KEY
 
 const SCHEMA = {
   type: "object",
@@ -24,6 +24,8 @@ const SCHEMA = {
 // POST { text, tasks: [{id, text, due}], today } -> { summary, points, matches, newTasks }
 export default guarded(async (req, res) => {
   if (req.method !== "POST") return res.status(405).end();
+  if (!process.env.ANTHROPIC_API_KEY) return res.status(501).json({ error: "AI summaries are not set up." });
+  client = client || new Anthropic();
   const { text, tasks = [], today } = req.body || {};
   if (!text || !String(text).trim()) return res.status(400).json({ error: "empty note" });
 

@@ -91,6 +91,9 @@ async function load() {
     S.items = items; S.status = 'ok'; LS.set('items', items); render();
   } catch (e) { if (e.code !== 'login') { S.status = S.items.length ? 'stale' : 'err'; render(); } }
 }
+async function loadConfig() {
+  try { const c = await api('GET', '/api/config'); S.aiOn = c.ai; LS.set('aiOn', c.ai); render(); } catch (e) {}
+}
 async function loadCal() {
   try {
     const { events } = await api('GET', '/api/calendar?from=' + today() + '&to=' + addDays(6));
@@ -277,8 +280,8 @@ function viewNotes() {
   if (S.note) { const n = S.items.find(i => i.id === S.note); if (n) return noteEditor(n); S.note = null; }
   const list = S.items.filter(i => i.kind === 'note').sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
   const head = h('div', { class: 'card c-mint' }, h('div', { class: 'toprow', style: 'margin-bottom:14px' }, h('p', { class: 'lbl', style: 'margin:0' }, 'Notes'), rb('d', 'plus', 'New note', () => { const id = add('note', ''); if (id) { openNote(id); setTimeout(() => { const e = $('#ed'); if (e) e.focus(); }, 50); } })),
-    h('p', { class: 'big' }, h('b', null, 'Write it down,'), ' Claude links it to your day'));
-  if (!list.length) return [head, h('div', { class: 'card empty' }, h('b', null, 'No notes yet.'), h('p', null, 'Open a note and tap Summarize to get a short summary and see which tasks it fits.'))];
+    h('p', { class: 'big' }, h('b', null, 'Write it down,'), S.aiOn ? ' Claude links it to your day' : ' keep it with your day'));
+  if (!list.length) return [head, h('div', { class: 'card empty' }, h('b', null, 'No notes yet.'), h('p', null, S.aiOn ? 'Open a note and tap Summarize to get a short summary and see which tasks it fits.' : 'Write longer thoughts here. They stay linked to your tasks.'))];
   return [head, list.map((n, k) => h('button', { type: 'button', class: 'note in', style: 'animation-delay:' + Math.min(k, 8) * .03 + 's', onclick: () => openNote(n.id) },
     h('div', { class: 't' }, firstLine(n.text)),
     h('div', { class: 's' }, (n.ai && n.ai.summary) || (n.text || '').split('\n').slice(1).join(' ').trim() || 'Empty note'),
@@ -293,7 +296,7 @@ function noteEditor(n) {
   const out = [
     h('div', { class: 'toprow', style: 'margin:2px 0 0' }, rb('w', 'back', 'All notes', () => { flush(n); S.note = null; render(); }),
       h('div', { class: 'btns' },
-        h('button', { type: 'button', class: 'pill k', disabled: busy || null, onclick: () => analyse(n) }, busy ? 'Thinking…' : (n.ai ? 'Refresh summary' : 'Summarize and match')),
+        S.aiOn ? h('button', { type: 'button', class: 'pill k', disabled: busy || null, onclick: () => analyse(n) }, busy ? 'Thinking…' : (n.ai ? 'Refresh summary' : 'Summarize and match')) : null,
         h('button', { type: 'button', class: 'pill x', style: 'background:var(--card)', onclick: () => { S.note = null; remove(n); } }, 'Delete'))),
     h('div', { class: 'card' }, ta)];
   if (n.ai) out.push(aiPanel(n));
@@ -428,16 +431,16 @@ $('#loginForm').addEventListener('submit', async e => {
     const r = await fetch('/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: $('#pw').value }) });
     if (!r.ok) { $('#pwErr').textContent = r.status === 401 ? 'Wrong password.' : 'Server problem. Check the setup.'; return; }
     $('#login').hidden = true; $('#pw').value = '';
-    load(); loadCal();
+    load(); loadCal(); loadConfig();
   } catch (err) { $('#pwErr').textContent = 'No connection.'; }
 });
 
 /* boot */
 { const t = LS.get('tab', null); if (['today', 'ideas', 'notes', 'files'].includes(t)) S.tab = t; }
-S.items = LS.get('items', []); S.events = LS.get('events', []);
+S.items = LS.get('items', []); S.events = LS.get('events', []); S.aiOn = LS.get('aiOn', false);
 if (S.items.length) S.status = 'ok';
 render(); setSync();
-load(); loadCal();
+load(); loadCal(); loadConfig();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { load(); loadCal(); } });
 window.addEventListener('online', () => load());
 setInterval(() => { if (document.visibilityState === 'visible') load(); }, 60000);
