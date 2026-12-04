@@ -13,7 +13,7 @@ export default guarded(async (req, res) => {
   if (req.method !== "GET") return res.status(405).end();
   const opts = req.query.download ? { download: String(req.query.download) } : undefined;
   const { data, error } = await store.createSignedUrl(path, 60 * 60, opts);
-  if (error) return res.status(404).json({ error: "not found" });
+  if (error) return res.status(404).json({ error: "File not found in storage: " + (error.message || "unknown") });
   res.setHeader("Cache-Control", "private, max-age=3000");
   res.writeHead(302, { Location: data.signedUrl });
   return res.end();
