@@ -1,0 +1,10 @@
+{
+  "name": "timmy-app",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@supabase/supabase-js": "^2.120.0"
+  }
+}
