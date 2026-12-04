@@ -17,9 +17,8 @@ Keep a note open as you go and paste each value next to its name. You'll enter t
 
 1. Sign up at https://supabase.com and click **New project**. Pick a region close to you, such as Singapore. Save the database password somewhere, though Timmy doesn't need it.
 2. Once the project is ready, open **SQL Editor**, then **New query**. Paste everything from `supabase/schema.sql` and click **Run**. You should see "Success".
-3. Go to **Project Settings**, then **API**:
-   - Copy **Project URL** into `SUPABASE_URL`.
-   - Copy the **service_role** key into `SUPABASE_SERVICE_ROLE_KEY`. On newer projects it's called a **secret key** and starts with `sb_secret_`. Never share this key or put it in the app itself.
+3. Go to **Project Settings**, then **API Keys**. Under **Secret keys**, reveal the `default` key (it starts with `sb_secret_`) and copy it into `SUPABASE_SERVICE_ROLE_KEY`. Don't use the publishable key. On older projects, use the **service_role** key from the **Legacy API keys** tab instead. Never share this key or put it in the app itself.
+4. Go to **Project Settings**, then **Data API**, and copy the project URL (`https://xxxx.supabase.co`) into `SUPABASE_URL`. It's also shown under **Connect** at the top of the project page.
 
 ## 2. Anthropic (AI summaries for notes)
 
