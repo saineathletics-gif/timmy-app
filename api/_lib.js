@@ -51,7 +51,8 @@ export function guarded(handler) {
       return await handler(req, res);
     } catch (e) {
       console.error(e);
-      return res.status(500).json({ error: e.message || "server error" });
+      const msg = e && (e.message || e.error || e.msg) ? String(e.message || e.error || e.msg) : "server error";
+      return res.status(500).json({ error: msg });
     }
   };
 }
@@ -59,8 +60,11 @@ export function guarded(handler) {
 let sb;
 export function supabase() {
   if (!sb) {
-    const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (!url || !key) throw new Error("SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are not set");
+    const raw = (process.env.SUPABASE_URL || "").trim(), key = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+    if (!raw || !key) throw new Error("SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are not set");
+    // Accept a pasted URL with extra parts like /rest/v1/ or a trailing slash: keep only https://xxxx.supabase.co
+    let url;
+    try { url = new URL(raw.startsWith("http") ? raw : "https://" + raw).origin; } catch { throw new Error("SUPABASE_URL is not a valid URL"); }
     sb = createClient(url, key, { auth: { persistSession: false } });
   }
   return sb;

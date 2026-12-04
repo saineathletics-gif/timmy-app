@@ -88,8 +88,8 @@ async function load() {
   if (document.activeElement && document.activeElement.id === 'ed') return;
   try {
     const { items } = await api('GET', '/api/items');
-    S.items = items; S.status = 'ok'; LS.set('items', items); render();
-  } catch (e) { if (e.code !== 'login') { S.status = S.items.length ? 'stale' : 'err'; render(); } }
+    S.items = items; S.status = 'ok'; S.errMsg = ''; LS.set('items', items); render();
+  } catch (e) { if (e.code !== 'login') { S.status = S.items.length ? 'stale' : 'err'; S.errMsg = typeof e.code === 'number' ? e.message : ''; render(); } }
 }
 async function loadConfig() {
   try { const c = await api('GET', '/api/config'); S.aiOn = c.ai; LS.set('aiOn', c.ai); render(); } catch (e) {}
@@ -126,7 +126,7 @@ function renderChrome() {
 }
 function banner() {
   const m = { stale: "Can't reach the server. Showing what's saved on this device.", err: "Can't reach the server yet. Check your connection." }[S.status];
-  return m ? h('div', { class: 'banner' }, m) : null;
+  return m ? h('div', { class: 'banner' }, m, S.errMsg ? h('div', { style: 'font-size:13px;opacity:.7;margin-top:4px' }, 'Server says: ' + S.errMsg) : null) : null;
 }
 const rb = (cls, icon, label, fn) => h('button', { type: 'button', class: 'rb ' + cls, 'aria-label': label, html: I[icon], onclick: fn });
 
